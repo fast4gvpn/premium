@@ -1,55 +1,46 @@
-<# :
-@echo off
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ([System.IO.File]::ReadAllText('%~f0'))"
-exit /b
-#>
-
+echo > /dev/null # <#
 # ==========================================================
-# KHOI LENH CHO MACOS
+# KHOI LENH CHO MACOS (BASH / ZSH)
 # ==========================================================
-if [ "$(uname)" = "Darwin" ]; then
-  echo "=== [macOS] TAT TIEN TRINH, GO GENUINE & TAT AUTO-UPDATE ==="
+echo "=== [macOS] TAT TIEN TRINH, GO GENUINE & TAT AUTO-UPDATE ==="
 
-  # 1. Tat toan bo tien trinh Adobe (Premiere, Photoshop, Creative Cloud...)
-  sudo pkill -9 -f "/Applications/Adobe" 2>/dev/null
-  sudo pkill -9 -f "/Library/Application Support/Adobe" 2>/dev/null
-  sudo pkill -9 -i -f "Adobe" 2>/dev/null
-  sudo pkill -9 -f "CCXProcess" 2>/dev/null
-  sudo pkill -9 -f "CoreSync" 2>/dev/null
-  echo "[DA TAT] Toan bo ung dung va tien trinh Adobe"
+sudo pkill -9 -f "/Applications/Adobe" 2>/dev/null
+sudo pkill -9 -f "/Library/Application Support/Adobe" 2>/dev/null
+sudo pkill -9 -i -f "Adobe" 2>/dev/null
+sudo pkill -9 -f "CCXProcess" 2>/dev/null
+sudo pkill -9 -f "CoreSync" 2>/dev/null
+echo "[DA TAT] Toan bo ung dung va tien trinh Adobe"
 
-  # 2. Xoa triet de Adobe Genuine Service (AGS)
-  sudo launchctl unload -w /Library/LaunchAgents/com.adobe.GC.Invoker-1.0.plist 2>/dev/null
-  sudo launchctl unload -w /Library/LaunchAgents/com.adobe.GC.AGM.plist 2>/dev/null
-  sudo launchctl unload -w /Library/LaunchDaemons/com.adobe.agsservice.plist 2>/dev/null
+sudo launchctl unload -w /Library/LaunchAgents/com.adobe.GC.Invoker-1.0.plist 2>/dev/null
+sudo launchctl unload -w /Library/LaunchAgents/com.adobe.GC.AGM.plist 2>/dev/null
+sudo launchctl unload -w /Library/LaunchDaemons/com.adobe.agsservice.plist 2>/dev/null
 
-  sudo rm -rf "/Library/Application Support/Adobe/AdobeGCClient"
-  sudo rm -rf "/Users/Shared/AdobeGCInfo"
-  sudo rm -rf "/Library/Preferences/com.adobe.agsservice.plist"
-  sudo rm -f /Library/LaunchAgents/com.adobe.GC.*
-  sudo rm -f /Library/LaunchDaemons/com.adobe.agsservice.plist
-  sudo rm -f ~/Library/LaunchAgents/com.adobe.GC.*
-  echo "[DA XOA] Adobe Genuine Service"
+sudo rm -rf "/Library/Application Support/Adobe/AdobeGCClient"
+sudo rm -rf "/Users/Shared/AdobeGCInfo"
+sudo rm -rf "/Library/Preferences/com.adobe.agsservice.plist"
+sudo rm -f /Library/LaunchAgents/com.adobe.GC.*
+sudo rm -f /Library/LaunchDaemons/com.adobe.agsservice.plist
+sudo rm -f ~/Library/LaunchAgents/com.adobe.GC.*
+echo "[DA XOA] Adobe Genuine Service"
 
-  # 3. Tat Auto-Update (Giu nguyen tinh nang Creative Cloud)
-  sudo launchctl unload -w /Library/LaunchDaemons/com.adobe.acc.installer.v2.plist 2>/dev/null
-  defaults write com.adobe.acc.apps AutoUpdate -bool false 2>/dev/null
-  defaults write com.adobe.CreativeCloud AutoUpdate -bool false 2>/dev/null
+sudo launchctl unload -w /Library/LaunchDaemons/com.adobe.acc.installer.v2.plist 2>/dev/null
+defaults write com.adobe.acc.apps AutoUpdate -bool false 2>/dev/null
+defaults write com.adobe.CreativeCloud AutoUpdate -bool false 2>/dev/null
 
-  OOBE_PREF="/Library/Application Support/Adobe/OOBE/Configs/ServiceConfig.xml"
-  if [ -f "$OOBE_PREF" ]; then
-    sudo python3 -c '
+OOBE_PREF="/Library/Application Support/Adobe/OOBE/Configs/ServiceConfig.xml"
+if [ -f "$OOBE_PREF" ]; then
+  sudo python3 -c '
 import re
 p = "/Library/Application Support/Adobe/OOBE/Configs/ServiceConfig.xml"
 with open(p, "r") as f: c = f.read()
 c = re.sub(r"(<feature>\s*<name>SELF_UPDATE</name>\s*<enabled>)true(</enabled>)", r"\1false\2", c)
 with open(p, "w") as f: f.write(c)
 ' 2>/dev/null
-  fi
-
-  echo "=== [OK] HOAN TAT TREN MACOS ==="
-  exit 0
 fi
+
+echo "=== [OK] HOAN TAT TREN MACOS ==="
+exit 0
+#>
 
 # ==========================================================
 # KHOI LENH CHO WINDOWS (POWERSHELL)
@@ -61,13 +52,11 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 
 Write-Host "=== [Windows] TAT TIEN TRINH, GO GENUINE & TAT AUTO-UPDATE ===" -ForegroundColor Cyan
 
-# 1. Tat toan bo tien trinh Adobe
 Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\Adobe\*' } | Stop-Process -Force -ErrorAction SilentlyContinue
 $extraProcs = @("AGMService", "AGSService", "AdobeGCClient", "AdobeIPCBroker", "Creative Cloud", "CCXProcess", "CoreSync", "AdobeUpdateService")
 foreach ($proc in $extraProcs) { Stop-Process -Name $proc -Force -ErrorAction SilentlyContinue }
 Write-Host "[DA TAT] Toan bo ung dung va tien trinh Adobe" -ForegroundColor Green
 
-# 2. Xoa sach Adobe Genuine Service (AGS)
 $agsServices = @("AGMService", "AGSService")
 foreach ($svc in $agsServices) {
     Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue
@@ -90,7 +79,6 @@ foreach ($path in $agsPaths) {
     }
 }
 
-# 3. Tat Auto-Update
 Stop-Service -Name "AdobeUpdateService" -Force -ErrorAction SilentlyContinue
 sc.exe config "AdobeUpdateService" start= disabled | Out-Null
 schtasks.exe /Change /TN "Adobe Acrobat Update Task" /Disable 2>$null | Out-Null
